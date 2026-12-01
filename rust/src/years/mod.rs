@@ -4,9 +4,11 @@ use std::time::Duration;
 use crate::defs::Solution;
 
 pub mod y2015;
+pub mod y2021;
 pub mod y2022;
 pub mod y2024;
 pub mod y2025;
+pub mod y2026;
 
 /// Runs one day's solution, returning false if it doesn't exist.
 #[rustfmt::skip]
@@ -16,6 +18,8 @@ pub fn run(year: u16, day: u8, input_path: &str, budget: Duration) -> bool {
         (2015, 2) => y2015::solutions::day_2::Day2Solution::run_both_solutions(input_path, budget),
         (2015, 3) => y2015::solutions::day_3::Day3Solution::run_both_solutions(input_path, budget),
         (2015, 5) => y2015::solutions::day_5::Day5Solution::run_both_solutions(input_path, budget),
+        (2021, 2) => y2021::solutions::day_2::Day2Solution::run_both_solutions(input_path, budget),
+        (2021, 3) => y2021::solutions::day_3::Day3Solution::run_both_solutions(input_path, budget),
         (2022, 7) => y2022::solutions::day_7::Day7Solution::run_both_solutions(input_path, budget),
         (2022, 8) => y2022::solutions::day_8::Day8Solution::run_both_solutions(input_path, budget),
         (2024, 1) => y2024::solutions::day_1::Day1Solution::run_both_solutions(input_path, budget),
@@ -39,6 +43,7 @@ pub fn run(year: u16, day: u8, input_path: &str, budget: Duration) -> bool {
         (2025, 6) => y2025::solutions::day_6::Day6Solution::run_both_solutions(input_path, budget),
         (2025, 7) => y2025::solutions::day_7::Day7Solution::run_both_solutions(input_path, budget),
         (2025, 9) => y2025::solutions::day_9::Day9Solution::run_both_solutions(input_path, budget),
+        (2026, 12) => y2026::solutions::day_12::Day12Solution::run_both_solutions(input_path, budget),
         _ => return false,
     }
     true

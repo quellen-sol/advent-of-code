@@ -31,14 +31,25 @@ export function* windows<T>(arr: T[], windowSize: number): Generator<WindowState
     }
     let start = 0;
     let end = start + windowSize;
-    while (end < arr.length) {
+    while (end < arr.length + 1) {
+        const window = arr.slice(start, end);
+        // console.log("Window:", window);
         yield {
             startIdx: start,
             endIdx: end,
-            window: arr.slice(start, end),
+            window,
         }
 
         start++;
         end++;
     }
+}
+
+export function removeByIndex<T>(arr: T[], index: number): T[] {
+    return arr.slice(0, index).concat(arr.slice(index + 1));
+}
+
+export function removeByIndexList<T>(arr: T[], indicies: number[]): T[] {
+    const s = new Set(indicies);
+    return arr.filter((_, i) => !s.has(i));
 }
