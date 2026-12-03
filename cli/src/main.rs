@@ -58,7 +58,9 @@ enum Command {
     },
     /// Create a solution from its template and download the input
     ///
-    /// The solution becomes the default for `aoc run` and `aoc bench`.
+    /// Without a language, uses the one last created with `aoc new`. The year
+    /// and day always default to today's puzzle. The solution becomes the
+    /// default for `aoc run` and `aoc bench`.
     New {
         #[command(flatten)]
         target: Target,
@@ -80,7 +82,8 @@ enum SessionCommand {
 
 #[derive(Args)]
 struct Target {
-    /// Defaults to rust, unless `run` or `bench` remembers one
+    /// Defaults to rust, unless remembered: `new` reuses the language it last
+    /// created, `run` and `bench` their whole last solution
     #[arg(value_enum)]
     lang: Option<Lang>,
 
@@ -148,7 +151,11 @@ fn run(
         Some(_) => defaults.bench,
         None => defaults.run,
     };
-    let solution = resolve(&target, saved)?;
+    let solution = resolve(
+        &target,
+        saved.map(|saved| saved.lang),
+        saved.map(|saved| (saved.year, saved.day)),
+    )?;
     let Solution { lang, year, day } = solution;
 
     registry::sync(root, lang)?;
@@ -186,9 +193,10 @@ fn run(
 }
 
 fn new(root: &Path, target: Target) -> Result<()> {
-    // Always rust and today by default: `aoc new` is what moves on to the
-    // next puzzle.
-    let solution = resolve(&target, None)?;
+    // The language carries over from the last `aoc new`, but the puzzle is
+    // always today's by default: `aoc new` is what moves on to the next one.
+    let saved_lang = Defaults::load(root).run.map(|saved| saved.lang);
+    let solution = resolve(&target, saved_lang, None)?;
     let Solution { lang, year, day } = solution;
 
     let path = lang.solution_path(root, year, day);
@@ -219,18 +227,20 @@ fn new(root: &Path, target: Target) -> Result<()> {
     Ok(())
 }
 
-/// Fills in whatever the arguments leave out, saying so when a remembered
-/// solution was used, since it may be from weeks ago.
-fn resolve(target: &Target, saved: Option<Solution>) -> Result<Solution> {
-    let lang = target
-        .lang
-        .or(saved.map(|saved| saved.lang))
-        .unwrap_or(Lang::Rust);
-    let saved_puzzle = saved.map(|saved| (saved.year, saved.day));
+/// Fills in whatever the arguments leave out, saying so when something
+/// remembered was used, since it may be from weeks ago.
+fn resolve(
+    target: &Target,
+    saved_lang: Option<Lang>,
+    saved_puzzle: Option<(u16, u8)>,
+) -> Result<Solution> {
+    let lang = target.lang.or(saved_lang).unwrap_or(Lang::Rust);
     let (year, day) = date::resolve(target.year, target.day, saved_puzzle, date::now())?;
 
-    let omitted = target.lang.is_none() || target.year.is_none() || target.day.is_none();
-    if saved.is_some() && omitted {
+    let used_saved_lang = target.lang.is_none() && saved_lang.is_some();
+    let used_saved_puzzle =
+        (target.year.is_none() || target.day.is_none()) && saved_puzzle.is_some();
+    if used_saved_lang || used_saved_puzzle {
         eprintln!(
             "Using {} {year} day {day}; pass a language, -y or -d to change it",
             lang.name()

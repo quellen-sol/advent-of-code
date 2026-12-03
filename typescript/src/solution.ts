@@ -18,6 +18,12 @@ export class Solution<T1, T2> implements ISolution<T1, T2> {
         }
     }
 
+    *chars() {
+        for (const c of this.input) {
+            yield c;
+        }
+    }
+
     part1(): T1 {
         throw new Error("Method not implemented. Override in subclass.");
     }
