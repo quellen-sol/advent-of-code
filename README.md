@@ -1,4 +1,4 @@
-# ❄️ Advent of Code 2025 Completion ❄️
+# ❄️ Advent of Code 2026 Completion ❄️
 
 ## Usage
 
@@ -45,9 +45,3 @@ Every language has the same utils, in `rust/src/utils`, `go/utils`, `typescript/
 | :-: | :------: | :------: |
 |  1  |    ✅    |    ✅    |
 |  2  |    ✅    |    ✅    |
-|  3  |    ✅    |    ❌    |
-|  4  |    ✅    |    ✅    |
-|  5  |    ✅    |    ✅    |
-|  6  |    ✅    |    ❌    |
-|  7  |    ✅    |    ❌    |
-|  9  |    ✅    |    ❌    |
