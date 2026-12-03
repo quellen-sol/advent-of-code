@@ -43,7 +43,7 @@ impl Solution<i64, i64> for Day2Solution {
         self.input
             .chars()
             .map(Color::from_char)
-            .sorted_by(|a, b| b.cmp(&a))
+            .sorted_by(|a, b| b.cmp(a))
             .fold(
                 State {
                     position: Color::Red,
@@ -83,25 +83,17 @@ enum Color {
 impl Ord for Color {
     fn cmp(&self, other: &Self) -> Ordering {
         match (self, other) {
-            (_, _) if self == other => {
-                return Ordering::Equal;
-            },
-            (Self::Red, _) => {
-                return Ordering::Greater;
-            }
-            (_, Self::Red) => {
-                return Ordering::Less;
-            }
-            _ => {
-                return self.value().cmp(&other.value());
-            }
+            (_, _) if self == other => Ordering::Equal,
+            (Self::Red, _) => Ordering::Greater,
+            (_, Self::Red) => Ordering::Less,
+            _ => self.value().cmp(&other.value()),
         }
     }
 }
 
 impl Color {
     unsafe fn from_num(n: u8) -> Self {
-        return std::mem::transmute(n);
+        std::mem::transmute(n)
     }
 
     fn value(&self) -> u8 {

@@ -94,7 +94,7 @@ impl Day8Solution {
         for node in iter {
             score += 1;
             if *node.value.borrow() >= cmp_val {
-                return (VisibilityStatus::NotVisible, score)
+                return (VisibilityStatus::NotVisible, score);
             }
         }
 

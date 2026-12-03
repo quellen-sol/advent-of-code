@@ -65,7 +65,7 @@ impl Day2Solution {
             "forward" => Command::Forward(s.next().unwrap().parse().unwrap()),
             "up" => Command::Up(s.next().unwrap().parse().unwrap()),
             "down" => Command::Down(s.next().unwrap().parse().unwrap()),
-            _ => unreachable!("no other cmd type")
+            _ => unreachable!("no other cmd type"),
         }
     }
 }
