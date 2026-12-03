@@ -82,14 +82,19 @@ enum Color {
 
 impl Ord for Color {
     fn cmp(&self, other: &Self) -> Ordering {
-        if self == other {
-            return Ordering::Equal;
-        } else if *self == Self::Red {
-            return Ordering::Greater;
-        } else if *other == Self::Red {
-            return Ordering::Less;
-        } else {
-            return self.value().cmp(&other.value());
+        match (self, other) {
+            (_, _) if self == other => {
+                return Ordering::Equal;
+            },
+            (Self::Red, _) => {
+                return Ordering::Greater;
+            }
+            (_, Self::Red) => {
+                return Ordering::Less;
+            }
+            _ => {
+                return self.value().cmp(&other.value());
+            }
         }
     }
 }
