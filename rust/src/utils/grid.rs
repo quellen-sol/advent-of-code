@@ -15,6 +15,8 @@ pub struct Grid<T> {
     pub inner_data: Vec<Vec<GridNode<T>>>,
 }
 
+type GridPosition = (isize, isize);
+
 impl<T> Grid<T> {
     pub fn new(inner_data: Vec<Vec<GridNode<T>>>) -> Self {
         Self { inner_data }
@@ -93,8 +95,8 @@ impl<T> Grid<T> {
     // `slope = (rise, run)`
     pub fn iter_by_slope(
         &self,
-        start_position: (isize, isize),
-        slope: (isize, isize),
+        start_position: GridPosition,
+        slope: GridPosition,
     ) -> GridSlopeIterator<T> {
         GridSlopeIterator {
             current_pos: start_position,
@@ -110,12 +112,29 @@ impl<T> Grid<T> {
     pub fn num_columns(&self) -> usize {
         self.inner_data.first().unwrap_or(&vec![]).len()
     }
+
+    pub fn get_square(
+        &self,
+        at: GridPosition,
+        size: isize,
+    ) -> impl Iterator<Item = Option<&GridNode<T>>> {
+        if size < 1 {
+            panic!("get_square: size {size} is invalid!");
+        }
+
+        let new_x = at.0 + size;
+        let new_y = at.1 + size;
+
+        [at, (new_x, at.1), (new_x, new_y), (at.0, new_y)]
+            .into_iter()
+            .map(|(x, y)| self.get_node(x, y))
+    }
 }
 
 pub struct GridColumnIterator<'a, T> {
     grid: &'a Grid<T>,
-    current_position: (isize, isize),     // (x, y)
-    current_rev_position: (isize, isize), // (x, y)
+    current_position: GridPosition,     // (x, y)
+    current_rev_position: GridPosition, // (x, y)
 }
 
 impl<'a, T> Iterator for GridColumnIterator<'a, T> {
@@ -150,8 +169,8 @@ impl<'a, T> DoubleEndedIterator for GridColumnIterator<'a, T> {
 
 pub struct GridRowIterator<'a, T> {
     grid: &'a Grid<T>,
-    current_position: (isize, isize),     // (x, y)
-    current_rev_position: (isize, isize), // (x, y)
+    current_position: GridPosition,     // (x, y)
+    current_rev_position: GridPosition, // (x, y)
 }
 
 impl<'a, T> Iterator for GridRowIterator<'a, T> {
@@ -219,7 +238,7 @@ impl<T> Hash for GridNode<T> {
 }
 
 impl<T> GridNode<T> {
-    pub fn add_direction(&self, direction: &GridDirection) -> (isize, isize) {
+    pub fn add_direction(&self, direction: &GridDirection) -> GridPosition {
         let (dx, dy) = direction.get_offset();
         (self.x + dx, self.y + dy)
     }
@@ -304,7 +323,7 @@ impl<T> GridNode<T> {
     }
 
     /// returns (rise, run)
-    pub fn slope(&self, other: &Self) -> (isize, isize) {
+    pub fn slope(&self, other: &Self) -> GridPosition {
         (other.y - self.y, other.x - self.x)
     }
 
@@ -312,13 +331,17 @@ impl<T> GridNode<T> {
     pub fn iter_node_by_slope<'a>(
         &self,
         grid: &'a Grid<T>,
-        slope: (isize, isize),
+        slope: GridPosition,
     ) -> GridSlopeIterator<'a, T> {
         GridSlopeIterator {
             current_pos: (self.x, self.y),
             slope,
             grid,
         }
+    }
+
+    pub fn position(&self) -> GridPosition {
+        (self.x, self.y)
     }
 }
 
@@ -418,8 +441,8 @@ impl<'a, T> Iterator for GridNodeDirectionIterator<'a, T> {
 
 pub struct GridSlopeIterator<'a, T> {
     grid: &'a Grid<T>,
-    slope: (isize, isize),
-    current_pos: (isize, isize),
+    slope: GridPosition,
+    current_pos: GridPosition,
 }
 
 impl<'a, T> Iterator for GridSlopeIterator<'a, T> {
@@ -449,7 +472,7 @@ pub enum GridDirection {
 }
 
 impl GridDirection {
-    pub fn get_offset(&self) -> (isize, isize) {
+    pub fn get_offset(&self) -> GridPosition {
         match self {
             GridDirection::North => (0, -1),
             GridDirection::South => (0, 1),
@@ -462,7 +485,7 @@ impl GridDirection {
         }
     }
 
-    pub fn from_offset(offset: (isize, isize)) -> Option<GridDirection> {
+    pub fn from_offset(offset: GridPosition) -> Option<GridDirection> {
         match offset {
             (0, -1) => Some(GridDirection::North),
             (0, 1) => Some(GridDirection::South),
