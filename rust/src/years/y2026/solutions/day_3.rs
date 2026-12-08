@@ -31,7 +31,7 @@ impl Solution<i64, i64> for Day3Solution {
             let square_size_bound = x_bound.min(y_bound);
 
             for i in 1..=square_size_bound {
-                if self.grid.get_square(c.position(), i).all(|n| n.is_some_and(|v| matches!(v.value, GridChar::Pound))) {
+                if self.grid.iter_square_corners(c.position(), i).all(|n| n.is_some_and(|v| matches!(v.value, GridChar::Pound))) {
                     total_squares += 1;
                 }
             }

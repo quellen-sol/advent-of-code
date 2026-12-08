@@ -50,8 +50,31 @@ impl<T> Grid<T> {
         Self { inner_data }
     }
 
+    pub fn from_items(items: Vec<Vec<T>>) -> Self {
+        let mut inner_data = Vec::with_capacity(items.len());
+        for (y, row) in items.into_iter().enumerate() {
+            let mut new_row = Vec::with_capacity(row.len());
+            for (x, row_item) in row.into_iter().enumerate() {
+                let node = GridNode {
+                    x: x as isize,
+                    y: y as isize,
+                    value: row_item,
+                };
+
+                new_row.push(node);
+            }
+            inner_data.push(new_row);
+        }
+
+        Self { inner_data }
+    }
+
     pub fn get_node(&self, x: isize, y: isize) -> Option<&GridNode<T>> {
         self.inner_data.get(y as usize)?.get(x as usize)
+    }
+
+    pub fn get_node_mut(&mut self, x: isize, y: isize) -> Option<&mut GridNode<T>> {
+        self.inner_data.get_mut(y as usize)?.get_mut(x as usize)
     }
 
     pub fn scan(&self) -> GridRowIterator<T> {
@@ -113,7 +136,7 @@ impl<T> Grid<T> {
         self.inner_data.first().unwrap_or(&vec![]).len()
     }
 
-    pub fn get_square(
+    pub fn iter_square_corners(
         &self,
         at: GridPosition,
         size: isize,
@@ -129,7 +152,59 @@ impl<T> Grid<T> {
             .into_iter()
             .map(|(x, y)| self.get_node(x, y))
     }
+
+    // /**
+    //  * Starts by moving east until reaching the end, then south, then west, then north to the origin (not counted at the end)
+    //  */
+    // pub fn iter_rect<'a>(
+    //     &'a self,
+    //     at: GridPosition,
+    //     length: usize,
+    //     width: usize,
+    // ) -> GridRectIterator<'a, T> {
+    //     GridRectIterator { grid: self, length, width, current_dir: GridDirection::East, current_iterator: , dist_in_current_iter: 0 }
+    // }
 }
+
+pub struct GridRectIterator<'a, T> {
+    grid: &'a Grid<T>,
+    length: usize,
+    width: usize,
+    current_dir: GridDirection,
+    current_iterator: GridNodeDirectionIterator<'a, T>,
+    current_node: &'a GridNode<T>,
+    dist_in_current_iter: usize,
+}
+
+impl<'a, T> GridRectIterator<'a, T> {
+    pub fn new(origin: &'a GridNode<T>, grid: &'a Grid<T>, length: usize, width: usize) -> Self {
+        Self {
+            grid,
+            length,
+            width,
+            current_dir: GridDirection::East,
+            current_iterator: origin.direction_iter(grid, GridDirection::East),
+            current_node: origin,
+            dist_in_current_iter: 0,
+        }
+    }
+}
+
+// impl<'a, T> Iterator for GridRectIterator<'a, T> {
+//     type Item = &'a GridNode<T>;
+
+//     fn next(&mut self) -> Option<Self::Item> {
+//         let current = self.current_node;
+//         let next = self.current_iterator
+
+//         match self.current_dir {
+//             GridDirection::East => {
+//             }
+//         }
+
+//         Some(current)
+//     }
+// }
 
 pub struct GridColumnIterator<'a, T> {
     grid: &'a Grid<T>,
