@@ -48,3 +48,4 @@ Every language has the same utils, in `rust/src/utils`, `go/utils`, `typescript/
 |  3  |    ✅    |    ❌    |
 |  4  |    ✅    |    ✅    |
 |  5  |    ✅    |    ❌    |
+|  7  |    ✅    |    ❌    |
