@@ -49,6 +49,7 @@ pub fn run(year: u16, day: u8, input_path: &str, budget: Duration) -> bool {
         (2026, 5) => y2026::solutions::day_5::Day5Solution::run_both_solutions(input_path, budget),
         (2026, 6) => y2026::solutions::day_6::Day6Solution::run_both_solutions(input_path, budget),
         (2026, 7) => y2026::solutions::day_7::Day7Solution::run_both_solutions(input_path, budget),
+        (2026, 8) => y2026::solutions::day_8::Day8Solution::run_both_solutions(input_path, budget),
         (2026, 12) => y2026::solutions::day_12::Day12Solution::run_both_solutions(input_path, budget),
         _ => return false,
     }
